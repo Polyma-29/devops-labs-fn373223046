@@ -25,8 +25,8 @@ jobs:
     env:
       TEST_DATABASE_URL: postgresql://notes:ci-only@localhost:5432/notes
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -41,7 +41,7 @@ jobs:
       contents: read
       packages: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       
       - run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
 
@@ -79,26 +79,39 @@ jobs:
             docker push "$IMAGE:${{ github.ref_name }}"
           fi
 
+  # Build the site and upload it as the "github-pages" artifact.
   docs:
-   needs: test
-   if: github.ref == 'refs/heads/main'
-   runs-on: ubuntu-24.04
-   permissions:
-    contents: read
-    pages: write
-    id-token: write
-   environment:
-    name: github-pages
-    url: ${{ steps.deploy.outputs.page_url }}
-   steps:
-    - uses: actions/checkout@v7
-    - uses: actions/setup-python@v7
-      with:
-       python-version: "3.12"
-    - run: pip install -r requirements-docs.txt
-    - run: mkdocs build --strict
-    - uses: actions/upload-pages-artifact@v5
-      with:
-       path: site
-    - id: deploy
-      uses: actions/deploy-pages@v5
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-docs.txt
+      - run: mkdocs build --strict
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  # Deploy in its own job, as deploy-pages recommends: the artifact is complete
+  # when this job starts, and a failed deploy can be re-run without rebuilding.
+  docs-deploy:
+    needs: docs
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
