@@ -1,4 +1,4 @@
-# 1. Use PostgreSQL Database
+# 0002. Use PostgreSQL Database
 
 * Status: accepted
 * Date: 2026-11-03
