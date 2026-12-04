@@ -10,6 +10,7 @@ nav:
   - Service: service.md
   - Runbook: runbook.md
   - Kubernetes: kubernetes.md
+  - Cloud and IaC: cloud.md
   - Glossary: glossary.md
   - On-call: oncall.md
   - Decisions:
