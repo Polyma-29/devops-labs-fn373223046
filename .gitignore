@@ -24,3 +24,7 @@ venv/
 
 # MkDocs build output
 site/
+
+# Lambda build output (Lab 9)
+cloud/lambda/fn.zip
+cloud/lambda/out*.json
