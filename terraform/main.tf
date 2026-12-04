@@ -39,7 +39,8 @@ resource "aws_s3_bucket" "backups" {
 }
 
 resource "aws_sqs_queue" "jobs" {
-  name = "${var.team}-jobs"
+  name                       = "${var.team}-jobs"
+  visibility_timeout_seconds = 60
 }
 
 resource "aws_dynamodb_table" "notes" {
